@@ -1,8 +1,31 @@
 # coding-agent-journal
 
-> **Status: experimental (v0.1.0).** Automated tests use bundled synthetic fixtures, and it was smoke-tested on openly licensed public fixture files from two other projects (not bundled; this shows it does not crash on them, not broad compatibility); real-world Claude Code logs are not yet validated. Outcome detection and redaction are heuristic, cost figures are list-price estimates, not billed spend, and Codex and other agents are not supported. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
-
 Local-first CLI that turns AI coding-agent session logs (Claude Code JSONL transcripts today) into a durable work journal: task, actions, files touched, token usage, and an honest outcome per session.
+
+## Quick start
+
+    npm install -g github:hchc00787/coding-agent-journal
+    agent-journal --input ~/.claude/projects --out ./agent-journal-out
+
+Then open `agent-journal-out/journal.html` or read `journal.md`. Everything stays on your machine: no upload, no commit, no network.
+
+## Example output
+
+![Example journal.html](docs/journal-demo.png)
+
+```md
+## 2026-11-01 - ~$0.18 list-price est.
+
+### demo-shop · claude-sonnet-4-5 · ~$0.18 (list-price est.)
+- Task: Fix the refund flow so it charges the upgraded price [REDACTED] and update tests in <project>/src/billing.test.js
+- Tokens: in 25000 / out 5300 / cache read 50000 / cache write 4000
+- Files modified (Edit/Write): <project>/src/refund.js
+- Outcome: log-reported pass - 41 passing (log-reported)
+```
+
+## Status: experimental (v0.1.0)
+
+Automated tests use bundled synthetic fixtures. The parser was also run over 84 real Claude Code sessions from real workspaces (public test data of daaain/claude-code-log, MIT, used locally and not redistributed): all parsed without errors, 0 malformed lines. Outcome detection and redaction are heuristic, cost figures are list-price estimates, not billed spend, and Codex and other agents are not supported. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Principles
 
@@ -18,10 +41,7 @@ Local-first CLI that turns AI coding-agent session logs (Claude Code JSONL trans
 
 ## Install
 
-The npm registry package is not published yet. Install the CLI from this repository:
-
-    npm install -g github:hchc00787/coding-agent-journal
-    agent-journal --input ~/.claude/projects --out ./agent-journal-out
+The npm registry package is not published yet; install from this repository as shown in Quick start above.
 
 ## Usage
 
@@ -39,7 +59,7 @@ Based on third-party documented formats, not an official schema:
 - https://github.com/markmdev/claude-skills/blob/main/transcript-parser/references/transcript-schema.md
 
 Covered: `user` / `assistant` entries, tool_use blocks, tool_result text blocks, per-`message.id` usage dedupe, `uuid` line dedupe, out-of-order timestamps, malformed-line skipping.
-Covered with limits: standard sibling-session text spill files (`<session-id>/tool-results/<tool-use-id>.txt`, including the parent session's shared spill directory for subagent transcripts) are read for outcome evidence. Reads are capped at 5 MB and keep head plus tail; missing or truncated spill output is labeled. Structured `.json` spill files are detected and labeled unsupported but not read; arbitrary `persistedOutputPath` values from logs are not followed; symlinked spill files or spill directories are refused. Not covered: `file-history-snapshot` diffs, `progress` / `queue-operation` noise (ignored), Codex or other agent formats. Sidechain events that appear inside a file are included in that file's session; separate subagent files appear as separate entries, not merged. Bundled fixtures are synthetic. As a smoke test (not bundled, not a compatibility claim), the parser was also run on openly licensed public test fixtures from daaain/claude-code-log (MIT) and jakemarsh/ccthread (MIT): it parsed all files without error, and the run exposed two bugs (Windows-style paths, mixed-model sessions) that are fixed. Wider smoke run: 32 MIT-licensed public fixtures from daaain/claude-code-log, whose `version` fields range from 1.0.24 to 2.1.198, parsed without error. Those are fixture files written by other projects, so this smoke run shows the parser does not crash on them; it does not show compatibility with all current real-world logs, which remain untested. Sessions mixing several models show unknown cost.
+Covered with limits: standard sibling-session text spill files (`<session-id>/tool-results/<tool-use-id>.txt`, including the parent session's shared spill directory for subagent transcripts) are read for outcome evidence. Reads are capped at 5 MB and keep head plus tail; missing or truncated spill output is labeled. Structured `.json` spill files are detected and labeled unsupported but not read; arbitrary `persistedOutputPath` values from logs are not followed; symlinked spill files or spill directories are refused. Not covered: `file-history-snapshot` diffs, `progress` / `queue-operation` noise (ignored), Codex or other agent formats. Sidechain events that appear inside a file are included in that file's session; separate subagent files appear as separate entries, not merged. Bundled fixtures are synthetic. As a smoke test (not bundled, not a compatibility claim), the parser was also run on openly licensed public test fixtures from daaain/claude-code-log (MIT) and jakemarsh/ccthread (MIT): it parsed all files without error, and the run exposed two bugs (Windows-style paths, mixed-model sessions) that are fixed. Wider smoke run: 32 MIT-licensed public fixtures from daaain/claude-code-log, whose `version` fields range from 1.0.24 to 2.1.198, parsed without error. Those are fixture files written by other projects, so this smoke run shows the parser does not crash on them. Separately, the parser was run over 101 real Claude Code session transcripts from real workspaces (public test data of daaain/claude-code-log, MIT, used locally and not redistributed): 84 sessions across 24 days parsed without errors and 0 malformed lines, covering model IDs from May-2025 Sonnet/Opus 4.0 to Opus 4.7. That validates the parsing path on one real-world corpus; it still does not show compatibility with every current real-world log. Sessions mixing several models show unknown cost.
 
 ## Development
 

@@ -10,7 +10,7 @@ const OUTCOME_LABEL = {
 export const GENERATED_MARK = '<!-- generated-by: coding-agent-journal -->';
 
 export const COVERAGE_LIMITS =
-  'Coverage limits: parsed from third-party documented Claude Code JSONL format, untested against real logs. Standard text tool-result spill files are read when found, with missing, truncated or unsupported spills labeled; structured JSON spills, Codex logs and file-history snapshots are not read. Sidechain events inside a file are included in the session for that file, while separate subagent files appear as separate entries. Missing usage fields are treated as unknown, not zero.';
+  'Coverage limits: parsed from third-party documented Claude Code JSONL format; validated on one real-world corpus (84 real sessions), not on every current real-world log. Standard text tool-result spill files are read when found, with missing, truncated or unsupported spills labeled; structured JSON spills, Codex logs and file-history snapshots are not read. Sidechain events inside a file are included in the session for that file, while separate subagent files appear as separate entries. Missing usage fields are treated as unknown, not zero.';
 
 export function outcomeLabel(status) { return OUTCOME_LABEL[status] || status; }
 
