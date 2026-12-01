@@ -1,0 +1,7 @@
+Price May-2025 Sonnet 4 / Opus 4 model IDs (real-log finding)
+
+Real-world logs use claude-sonnet-4-20250514 and claude-opus-4-20250514,
+which no pricing key matched, so 14 of 84 real sessions (17%) showed
+unknown cost. Add exact-ID keys at their list prices; longer keys for
+newer models still win. Regression test covers both IDs and precedence.
+
