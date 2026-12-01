@@ -16,6 +16,8 @@ export const MODEL_PRICING = {
   'claude-opus-4-7':   { input: 5,  cacheWrite: 6.25,  cacheRead: 0.5, output: 25 },
   'claude-opus-4-8':   { input: 5,  cacheWrite: 6.25,  cacheRead: 0.5, output: 25 },
   'claude-opus-5':     { input: 5,  cacheWrite: 6.25,  cacheRead: 0.5, output: 25 },
+  'claude-sonnet-4-20250514': { input: 3, cacheWrite: 3.75, cacheRead: 0.3, output: 15 },
+  'claude-opus-4-20250514': { input: 15, cacheWrite: 18.75, cacheRead: 1.5, output: 75 },
   'claude-sonnet-4-5': { input: 3,  cacheWrite: 3.75,  cacheRead: 0.3, output: 15 },
   'claude-sonnet-4-6': { input: 3,  cacheWrite: 3.75,  cacheRead: 0.3, output: 15 },
   'claude-sonnet-5':   { input: 2,  cacheWrite: 2.5,   cacheRead: 0.2, output: 10 },

@@ -104,6 +104,22 @@ test('mixed-model sessions are unknown cost', async () => {
   assert.equal(sessionCost(u).usd, null);
 });
 
+test('real May-2025 model IDs price correctly (regression: were unknown)', async () => {
+  const { sessionCost, pricingFor } = await import('../src/pricing.js');
+  // Real API IDs seen in real-world logs: sonnet 4 and opus 4 carry the 20250514
+  // suffix and do not start with the 'claude-sonnet-4-5' / 'claude-opus-4-0' keys.
+  const sonnet4 = pricingFor('claude-sonnet-4-20250514');
+  assert.deepEqual(sonnet4, { input: 3, cacheWrite: 3.75, cacheRead: 0.3, output: 15 });
+  const opus4 = pricingFor('claude-opus-4-20250514');
+  assert.deepEqual(opus4, { input: 15, cacheWrite: 18.75, cacheRead: 1.5, output: 75 });
+  const u = { model: 'claude-sonnet-4-20250514', modelCount: 1, inputTokens: 1e6, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
+  assert.equal(sessionCost(u).status, 'list-price-estimate');
+  assert.equal(sessionCost(u).usd, 3);
+  // Longer keys still win for the newer models.
+  assert.equal(pricingFor('claude-sonnet-4-5-20250929'), pricingFor('claude-sonnet-4-5'));
+  assert.equal(pricingFor('claude-opus-4-5-20251101'), pricingFor('claude-opus-4-5'));
+});
+
 test('plans, questions and chatter are not outcome claims; explicit completion is', () => {
   for (const s of ["I'll investigate the failing test.", 'Should I also update the docs?', 'Let me look at the billing module.', 'Working on it.', ''])
     assert.equal(isExplicitClaim(s), false, s);
