@@ -1,8 +1,0 @@
-Add quick start, example output and screenshot to README; record real-log validation
-
-Lead with a 30-second path: quick start, rendered journal.html example
-from the bundled demo fixture, and a real Markdown excerpt. Record that
-the parser was validated on 84 real Claude Code sessions from real
-workspaces (local run, corpus not redistributed), and update the
-journal footer wording to match.
-
