@@ -371,6 +371,31 @@ test('public fixture smoke fails clearly for an empty root', () => {
   assert.ok(result.errors.some((error) => error.error === 'no .jsonl files found'));
 });
 
+test('sessions with no timestamps are grouped under Undated, listed last, in both reports', () => {
+  // A session whose log has no timestamp at all: nothing to derive a day from.
+  const undated = { sessionId: 'u', cwd: '/p', type: 'assistant',
+    message: { role: 'assistant', id: 'u1', model: 'claude-sonnet-4-5',
+      usage: { input_tokens: 5, output_tokens: 5, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+      content: [{ type: 'text', text: 'Working' }] } };
+  const dir = writeSession([undated]);
+  const s = parseSessionFile(path.join(dir, 's.jsonl'));
+  assert.equal(String(s.start || ''), '', 'fixture must carry no usable timestamp');
+
+  const dated = parseDir(path.join(fixtures, 'demo-project'));
+  assert.ok(dated.length >= 1);
+  const journal = buildJournal([...dated, s], {});
+
+  assert.equal(journal.days.length, dated.length + 1);
+  assert.equal(journal.days.at(-1).date, 'Undated', 'undated group must come last');
+  assert.equal(journal.days.filter(d => d.date === 'Undated').length, 1, 'one group, not one per entry');
+  assert.equal(journal.days.at(-1).entries.length, 1, 'the undated session is kept, not dropped');
+
+  const md = renderMarkdown(journal);
+  assert.match(md, /^## Undated - /m);
+  assert.ok(!/^##  - /m.test(md), 'no session may land under an empty date heading');
+  assert.match(renderHtml(journal), /<h2>Undated /);
+});
+
 test('CLI refuses when --out is a file, and works for new, empty and previously owned directories', () => {
   const input = writeSession([asst()]);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'aj-base-'));

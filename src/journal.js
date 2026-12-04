@@ -76,18 +76,27 @@ export function toJournalEntry(session, { fullText = false } = {}) {
   };
 }
 
+// Sessions whose log carries no usable start timestamp have no day to belong
+// to; they are grouped under this label and kept after every dated day.
+export const UNDATED_LABEL = 'Undated';
+
 export function buildJournal(sessions, opts) {
   const entries = sessions.map(s => toJournalEntry(s, opts));
   const byDay = new Map();
   for (const e of entries) {
-    if (!byDay.has(e.date)) byDay.set(e.date, []);
-    byDay.get(e.date).push(e);
+    const day = e.date || UNDATED_LABEL;
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day).push(e);
   }
-  return { generatedAt: new Date().toISOString(), days: [...byDay.entries()].map(([date, items]) => ({
+  const days = [...byDay.entries()].map(([date, items]) => ({
     date,
     entries: items,
     knownCostUsd: Math.round(items.reduce((a, b) => a + (b.cost.usd || 0), 0) * 100) / 100,
     anyCostUnknown: items.some(e => e.cost.status !== 'list-price-estimate'),
     totalTokens: items.reduce((a, b) => a + b.tokens.inputTokens + b.tokens.outputTokens, 0),
-  })) };
+  }));
+  return {
+    generatedAt: new Date().toISOString(),
+    days: [...days.filter(d => d.date !== UNDATED_LABEL), ...days.filter(d => d.date === UNDATED_LABEL)],
+  };
 }
