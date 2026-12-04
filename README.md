@@ -23,6 +23,27 @@ Then open `agent-journal-out/journal.html` or read `journal.md`. Everything stay
 - Outcome: log-reported pass - 41 passing (log-reported)
 ```
 
+## Example: a run over a real corpus
+
+Aggregate numbers only (no session content), from running the CLI over 84 real Claude Code sessions (101 files, 24 days, public test data of daaain/claude-code-log, MIT, used locally and not redistributed):
+
+| | |
+|---|---|
+| Sessions parsed / malformed lines | 84 / 0 |
+| Models seen | Sonnet 4, Sonnet 4.5, Haiku 4.5, Opus 4, Opus 4.1, Opus 4.5, Opus 4.6, Opus 4.7 |
+| Outcome: log-reported pass / failure / unknown | 4 / 6 / 74 |
+| Known list-price estimate (sessions with a priced model) | about $39.5 |
+| Sessions shown as `unknown cost` | 7 (mixed models, 1h cache writes, or no usage data) |
+
+Most sessions end as `unknown` on purpose: with no test-count or exit-code signal in the log, the tool does not guess. See "Principles" below.
+
+## How it differs from a plain log viewer
+
+- It makes one journal entry per session (task, files, tokens, outcome) instead of replaying the transcript.
+- It never upgrades a claim: an outcome is `pass` only when the log itself recorded test output, and the report says it did not rerun anything.
+- Costs are list-price estimates with a dated source, and `unknown` rather than a made-up rate when the model or usage is unclear.
+- It runs offline and writes only into a directory it owns.
+
 ## Status: experimental (v0.1.0)
 
 Automated tests use bundled synthetic fixtures. The parser was also run over 84 real Claude Code sessions from real workspaces (public test data of daaain/claude-code-log, MIT, used locally and not redistributed): all parsed without errors, 0 malformed lines. Outcome detection and redaction are heuristic, cost figures are list-price estimates, not billed spend, and Codex and other agents are not supported. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
