@@ -1,0 +1,7 @@
+Group sessions without timestamps under "Undated" (fixes #5)
+
+Sessions with no usable start timestamp were rendered under an empty
+date heading. They now appear under "Undated", listed last, in both
+journal.md and journal.html, and the CLI summary counts only dated days.
+Adds a regression test. README example numbers corrected accordingly
+(23 dated days plus 2 undated sessions, not 24 days).
