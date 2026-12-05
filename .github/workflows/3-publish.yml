@@ -1,0 +1,22 @@
+name: publish-undated-fix
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+      - name: Apply patch
+        run: |
+          cd repo
+          git config user.name hchc00787
+          git config user.email 346683525+hchc00787@users.noreply.github.com
+          P=$(ls *-fix.patch | head -1)
+          M=$(ls *-msg.txt | head -1)
+          git apply --index "$P"
+          git commit -q -F "$M"
+          git push origin HEAD:main
