@@ -51,7 +51,9 @@ fs.writeFileSync(path.join(outDir, 'journal.md'), renderMarkdown(journal));
 fs.writeFileSync(path.join(outDir, 'journal.html'), renderHtml(journal));
 const skippedMalformed = sessions.reduce((a, s) => a + s.skippedMalformed, 0);
 const skippedDuplicate = sessions.reduce((a, s) => a + s.skippedDuplicate, 0);
-console.log(`Parsed ${sessions.length} sessions across ${journal.days.length} days.`);
+const datedDays = journal.days.filter(d => d.date !== 'Undated');
+const undated = journal.days.find(d => d.date === 'Undated');
+console.log(`Parsed ${sessions.length} sessions across ${datedDays.length} days${undated ? ` (plus ${undated.entries.length} without timestamps)` : ''}.`);
 if (skippedMalformed || skippedDuplicate)
   console.log(`Skipped ${skippedMalformed} malformed and ${skippedDuplicate} duplicate log lines.`);
 console.log(`Wrote ${path.join(outDir, 'journal.md')} and journal.html (local only, gitignored).`);

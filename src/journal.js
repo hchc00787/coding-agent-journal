@@ -60,7 +60,7 @@ export function toJournalEntry(session, { fullText = false } = {}) {
   return {
     sessionId: session.id,
     project: session.project,
-    date: String(session.start || '').slice(0, 10),
+    date: String(session.start || '').slice(0, 10) || 'Undated',
     start: session.start, end: session.end,
     models: [...session.models],
     tokens: { incomplete: !!session.usage.incomplete, inputTokens: session.usage.inputTokens, outputTokens: session.usage.outputTokens,
@@ -83,7 +83,8 @@ export function buildJournal(sessions, opts) {
     if (!byDay.has(e.date)) byDay.set(e.date, []);
     byDay.get(e.date).push(e);
   }
-  return { generatedAt: new Date().toISOString(), days: [...byDay.entries()].map(([date, items]) => ({
+  const orderedDays = [...byDay.entries()].sort(([a], [b]) => (a === 'Undated') - (b === 'Undated'));
+  return { generatedAt: new Date().toISOString(), days: orderedDays.map(([date, items]) => ({
     date,
     entries: items,
     knownCostUsd: Math.round(items.reduce((a, b) => a + (b.cost.usd || 0), 0) * 100) / 100,

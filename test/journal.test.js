@@ -140,6 +140,20 @@ test('exit code 0 alone is not a pass; session without claim stays unknown', () 
   assert.deepEqual(e.filesRead, ['<project>/a.js'].map(x => x));
 });
 
+test('sessions without timestamps are grouped under "Undated", listed last, in markdown and html', () => {
+  const base = { id: 'x', cwd: '/p', end: null, project: 'p',
+    models: new Set(['claude-sonnet-4-5']), usage: { model: 'claude-sonnet-4-5', modelCount: 1, inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    firstUserText: 'task', lastAssistantText: '', filesModified: new Set(), filesRead: new Set(),
+    toolCalls: 0, evidence: [], skippedMalformed: 0, skippedDuplicate: 0 };
+  const sessions = [{ ...base, id: 'a', start: null }, { ...base, id: 'b', start: '2026-11-01T00:00:00Z' }];
+  const journal = buildJournal(sessions, {});
+  assert.deepEqual(journal.days.map(d => d.date), ['2026-11-01', 'Undated']);
+  const md = renderMarkdown(journal);
+  assert.match(md, /^## Undated - /m);
+  assert.doesNotMatch(md, /^##  - /m);
+  assert.match(renderHtml(journal), /<h2>Undated /);
+});
+
 test('redactPaths generalizes home dirs', () => {
   assert.equal(redactPaths('/home/alice/x'), '~/x');
   assert.equal(redactPaths('/Users/bob/y'), '~/y');
