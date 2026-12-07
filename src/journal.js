@@ -88,6 +88,7 @@ export function buildJournal(sessions, opts) {
     date,
     entries: items,
     knownCostUsd: Math.round(items.reduce((a, b) => a + (b.cost.usd || 0), 0) * 100) / 100,
+    anyCostKnown: items.some(e => e.cost.status === 'list-price-estimate'),
     anyCostUnknown: items.some(e => e.cost.status !== 'list-price-estimate'),
     totalTokens: items.reduce((a, b) => a + b.tokens.inputTokens + b.tokens.outputTokens, 0),
   })) };

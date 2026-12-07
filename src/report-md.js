@@ -58,7 +58,9 @@ export function renderMarkdown(journal) {
     `_Generated ${journal.generatedAt}. Local-only; review before sharing._`, '',
     `_${EVIDENCE_CAVEAT}_`, '', `_${COST_DISCLAIMER}_`, '', `_${COVERAGE_LIMITS}_`, ''];
   for (const day of journal.days) {
-    const dayCost = day.anyCostUnknown ? `~$${day.knownCostUsd.toFixed(2)} list-price est. (partial: some unknown)` : `~$${day.knownCostUsd.toFixed(2)} list-price est.`;
+    const dayCost = !day.anyCostKnown ? 'unknown cost'
+      : day.anyCostUnknown ? `~$${day.knownCostUsd.toFixed(2)} list-price est. (partial: some unknown)`
+        : `~$${day.knownCostUsd.toFixed(2)} list-price est.`;
     lines.push(`## ${day.date} - ${dayCost}`, '');
     for (const e of day.entries) {
       lines.push(`### ${md(e.project)} · ${md(e.models.join(', ') || 'unknown model')} · ${costLabel(e.cost)}`);
