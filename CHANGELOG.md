@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Day headings show `unknown cost` instead of `~$0.00 list-price est.` when no session on that day has a known cost (Markdown and HTML). Thanks to @lb1192176991-lab for PR #9, which fixes #8.
 - Groups sessions without timestamps under an "Undated" heading (listed last, in Markdown and HTML) instead of an empty date, and the CLI summary counts only dated days. Thanks to @kragent66-glitch, who independently proposed the same fix with a regression test in PR #7.
 - Adds npm package metadata and a publish tarball allowlist so future registry evaluation starts from a minimal installable package. The package is not published yet.
 - Reads standard Claude Code text spill files (`tool-results/<tool-use-id>.txt`) for outcome evidence, labels missing, truncated or unsupported spill output, and refuses arbitrary paths or symlinked spill locations.
