@@ -9,7 +9,7 @@ const EVIDENCE_CAVEAT =
 
 export function renderHtml(journal) {
   const days = journal.days.map(day => `
-    <section><h2>${esc(day.date)} <small>~$${day.knownCostUsd.toFixed(2)} list-price est.${day.anyCostUnknown ? ' (partial: some unknown)' : ''}</small></h2>
+    <section><h2>${esc(day.date)} <small>${day.anyCostKnown ? `~$${day.knownCostUsd.toFixed(2)} list-price est.${day.anyCostUnknown ? ' (partial: some unknown)' : ''}` : 'unknown cost'}</small></h2>
     ${day.entries.map(e => `
       <article class="entry">
         <h3>${esc(e.project)} <small>${esc(e.models.join(', ') || 'unknown model')} · ${esc(costLabel(e.cost))}</small></h3>

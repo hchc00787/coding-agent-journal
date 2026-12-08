@@ -192,6 +192,35 @@ test('assistant message with no usage at all makes cost unknown, not a silent pa
   assert.equal(e.cost.usd, null);
 });
 
+test('a day whose sessions all have unknown cost shows "unknown cost", never ~$0.00', () => {
+  const dir = writeSession([asst({}, { input_tokens: 5, output_tokens: 5, cache_read_input_tokens: 'bad', cache_creation_input_tokens: 0 })]);
+  const j = buildJournal(parseDir(dir), {});
+  assert.equal(j.days[0].anyCostKnown, false);
+  assert.equal(j.days[0].anyCostUnknown, true);
+  const md = renderMarkdown(j);
+  assert.match(md, /^## 2026-11-01 - unknown cost$/m);
+  assert.doesNotMatch(md, /\$0\.00/);
+  const html = renderHtml(j);
+  assert.match(html, /<h2>2026-11-01 <small>unknown cost<\/small>/);
+  assert.doesNotMatch(html, /\$0\.00/);
+});
+
+test('a day mixing priced and unknown-cost sessions keeps the estimate with the partial suffix', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aj-'));
+  fs.writeFileSync(path.join(dir, 'p.jsonl'), JSON.stringify(asst({ sessionId: 'p1' }, { input_tokens: 1000000, output_tokens: 200000, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 })) + '\n');
+  fs.writeFileSync(path.join(dir, 'u.jsonl'), JSON.stringify(asst({ sessionId: 'u1' }, { input_tokens: 5, output_tokens: 5, cache_read_input_tokens: 'bad', cache_creation_input_tokens: 0 })) + '\n');
+  const j = buildJournal(parseDir(dir), {});
+  assert.equal(j.days.length, 1);
+  const day = j.days[0];
+  assert.equal(day.anyCostKnown, true);
+  assert.equal(day.anyCostUnknown, true);
+  assert.ok(day.knownCostUsd > 0);
+  const md = renderMarkdown(j);
+  assert.match(md, new RegExp(`^## 2026-11-01 - ~\\$${day.knownCostUsd.toFixed(2)} list-price est\\. \\(partial: some unknown\\)$`, 'm'));
+  const html = renderHtml(j);
+  assert.match(html, new RegExp(`<h2>2026-11-01 <small>~\\$${day.knownCostUsd.toFixed(2)} list-price est\\. \\(partial: some unknown\\)</small>`));
+});
+
 test('JSON null / array / primitive lines and odd field types do not crash', () => {
   const dir = writeSession(['null', '[]', '42', '"str"', JSON.stringify({ type: 'user', message: null }),
     JSON.stringify({ type: 'assistant', message: { content: [null, 7, { type: 'tool_use', name: 'Edit', input: { file_path: 5 } }], usage: null } }),
