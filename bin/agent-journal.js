@@ -16,6 +16,19 @@ function opt(name, fallback) {
 const input = opt('input', path.join(process.env.HOME || '', '.claude', 'projects'));
 const outDir = opt('out', path.join(process.cwd(), 'agent-journal-out'));
 const fullText = args.includes('--full-text');
+const hasSince = args.includes('--since');
+const since = hasSince ? opt('since', '') : null;
+
+function isValidDateYmd(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+if (hasSince && !isValidDateYmd(since)) {
+  console.error(`Invalid --since date '${since || ''}'. Expected YYYY-MM-DD (e.g. 2026-11-20).`);
+  process.exit(2);
+}
 
 if (fullText) {
   console.error('WARNING: --full-text embeds longer verbatim log excerpts. Redaction is heuristic and NOT comprehensive;');
@@ -26,7 +39,7 @@ if (!fs.existsSync(input)) {
   process.exit(2);
 }
 const sessions = parseDir(input);
-const journal = buildJournal(sessions, { fullText });
+const journal = buildJournal(sessions, { fullText, since });
 
 // Output goes only into a directory this tool owns: one it creates, or an existing EMPTY one,
 // or one holding its ownership manifest from a previous run. Any other existing, non-empty

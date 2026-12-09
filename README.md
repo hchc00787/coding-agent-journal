@@ -69,7 +69,10 @@ The npm registry package is not published yet; install from this repository as s
 From a source checkout:
 
     node bin/agent-journal.js --input ~/.claude/projects --out ./agent-journal-out
+    node bin/agent-journal.js --input ~/.claude/projects --out ./agent-journal-out --since 2026-11-20
     node bin/agent-journal.js --input ~/.claude/projects --out ./agent-journal-out --full-text   # longer excerpts; review before sharing
+
+Options: `--input <dir>` (session log directory), `--out <dir>` (output directory), `--since YYYY-MM-DD` (include only sessions starting on or after that date; excludes undated sessions), `--full-text` (longer log excerpts).
 
 When installed globally, replace `node bin/agent-journal.js` with `agent-journal`.
 

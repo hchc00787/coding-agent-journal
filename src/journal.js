@@ -76,8 +76,12 @@ export function toJournalEntry(session, { fullText = false } = {}) {
   };
 }
 
-export function buildJournal(sessions, opts) {
-  const entries = sessions.map(s => toJournalEntry(s, opts));
+export function buildJournal(sessions, opts = {}) {
+  const since = opts?.since ?? null;
+  const filtered = since
+    ? sessions.filter(s => Boolean(s.start) && String(s.start).slice(0, 10) >= since)
+    : sessions;
+  const entries = filtered.map(s => toJournalEntry(s, opts));
   const byDay = new Map();
   for (const e of entries) {
     if (!byDay.has(e.date)) byDay.set(e.date, []);
