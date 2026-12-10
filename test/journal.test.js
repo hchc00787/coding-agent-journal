@@ -428,3 +428,36 @@ test('CLI refuses when --out is a file, and works for new, empty and previously 
     execFileSync('node', [BIN, '--input', input, '--out', d]); // rerun over own output
   }
 });
+
+test('--since YYYY-MM-DD filters sessions to on or after that date and excludes undated sessions', () => {
+  const input = fs.mkdtempSync(path.join(os.tmpdir(), 'aj-since-in-'));
+  const write = (name, lines) => fs.writeFileSync(path.join(input, name), lines.map(l => JSON.stringify(l)).join('\n') + '\n');
+  write('old.jsonl', [{ sessionId: 'old', cwd: '/p', timestamp: '2026-11-19T23:59:59Z', type: 'user', message: { role: 'user', content: 'old task' } }]);
+  write('on.jsonl', [{ sessionId: 'on', cwd: '/p', timestamp: '2026-11-20T00:00:00Z', type: 'user', message: { role: 'user', content: 'on task' } }]);
+  write('new.jsonl', [{ sessionId: 'new', cwd: '/p', timestamp: '2026-11-21T12:00:00Z', type: 'user', message: { role: 'user', content: 'new task' } }]);
+  write('undated.jsonl', [{ sessionId: 'undated', cwd: '/p', type: 'user', message: { role: 'user', content: 'undated task' } }]);
+
+  const outAll = fs.mkdtempSync(path.join(os.tmpdir(), 'aj-since-all-'));
+  execFileSync('node', [BIN, '--input', input, '--out', outAll]);
+  const mdAll = fs.readFileSync(path.join(outAll, 'journal.md'), 'utf8');
+  assert.ok(mdAll.includes('old task') && mdAll.includes('on task') && mdAll.includes('new task') && mdAll.includes('undated task'));
+
+  const outFiltered = fs.mkdtempSync(path.join(os.tmpdir(), 'aj-since-flt-'));
+  execFileSync('node', [BIN, '--input', input, '--out', outFiltered, '--since', '2026-11-20']);
+  const mdFiltered = fs.readFileSync(path.join(outFiltered, 'journal.md'), 'utf8');
+  assert.ok(!mdFiltered.includes('old task'), 'session before --since should be excluded');
+  assert.ok(!mdFiltered.includes('undated task'), 'undated session should be excluded when --since is given');
+  assert.ok(mdFiltered.includes('on task'), 'session on --since date should be included');
+  assert.ok(mdFiltered.includes('new task'), 'session after --since date should be included');
+});
+
+test('malformed --since date exits non-zero with a clear error', () => {
+  const input = writeSession([asst()]);
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'aj-since-bad-'));
+  for (const bad of ['nov 20', '2026-02-30', '2026/11/20']) {
+    const r = spawnSync('node', [BIN, '--input', input, '--out', out, '--since', bad], { encoding: 'utf8' });
+    assert.notEqual(r.status, 0, `expected non-zero exit for --since ${bad}`);
+    assert.match(r.stderr, /Invalid --since date/);
+    assert.match(r.stderr, /YYYY-MM-DD/);
+  }
+});
